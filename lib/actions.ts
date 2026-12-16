@@ -85,9 +85,8 @@ export async function login(preState: any, formData: FormData) {
 
         await createSession(String(user.id))
         await mergeGuestCart(String(user.id))
-
     } catch (error) {
-        return { message: 'Database error: failed to register user' }
+        return { message: 'Database error: failed to login user' }
     }
 
     redirect('/')
@@ -106,7 +105,7 @@ export async function addToCart(productId: string, quantity: number = 1) {
     const token = cookieStore.get('session')?.value
     const session = token ? await decrypt(token) : null
     const userId = typeof session?.userId === 'string' || typeof session?.userId === 'number'
-    ? String(session.userId) : undefined
+        ? String(session.userId) : undefined
 
     const db = await getDBConnection()
     type Cart = { id: string; user_id: string | null }

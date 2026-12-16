@@ -1,5 +1,13 @@
 @import "tailwindcss";
 
 @theme {
-    --breakpoint-3xl: 125rem;
+  --breakpoint-3xl: 125rem;
+}
+
+@utility no-scrollbar {
+  &::-webkit-scrollbar {
+    display: none;
+  }
+  -ms-overflow-style: none;
+  scrollbar-width: none;
 }

@@ -18,7 +18,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
 
 
   return (
-    <html lang="en">
+    <html lang="en" className="no-scrollbar">
       <body className={`bg-[#FAFAFA] ${Vietnam_Pro.className}`}
          cz-shortcut-listen="true">
        <PageTransition>
