@@ -45,7 +45,7 @@ firstly they both check the zod result of the verification and if it fails it wi
 for registration: 
 a try catch will firstly run an sql query to check if the user already exists, if they do i return and error message to the form that user already exists. Once passed i hash the users password using bcryptjs. Then i will add the new user to the users table with the name, email and hashed password. 
 
-<img width="762" height="627" alt="Screenshot 2026-12-17 at 3 22 54 PM" src="https://github.com/user-attachments/assets/08664d51-2216-41dd-ab5e-35b9997cfede" />
+<img width="931" height="745" alt="Screenshot 2026-12-23 at 8 40 26 PM" src="https://github.com/user-attachments/assets/297ce074-df5f-4119-a137-274eaf92e63a" />
 
 for login:
 accepts the formData, verifies with zod, gets the user from the users table. 
