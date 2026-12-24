@@ -42,8 +42,13 @@ export async function registerUser(prevState: any, formData: FormData) {
 
         const hashedPassword = await bcrypt.hash(password, 10)
 
-        await db.run(`INSERT INTO users (name, email, password) VALUES(?, ?, ?)`, [name, email, hashedPassword])
-        await createSession(existing.id)
+        const result = await db.run(`INSERT INTO users (name, email, password) VALUES(?, ?, ?)`, [name, email, hashedPassword])
+
+        if (result.lastID === undefined) {
+            throw new Error("Failed to determine user ID")
+        }
+
+        await createSession(String(result.lastID))
 
         redirect('/login')
 
