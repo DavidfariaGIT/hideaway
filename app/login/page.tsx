@@ -15,7 +15,7 @@ export default  function Login() {
       <h1 className="mb-30 text-center">Account log in</h1>
       <Form
         action={loginAction}
-        className="flex flex-col justify-center items-center gap-10"
+        className="flex flex-col justify-center items-center gap-10 xl:px-80"
       >
         <input
           className="w-[70%] border rounded-[15px] py-2 px-5"

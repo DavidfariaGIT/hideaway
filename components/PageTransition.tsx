@@ -1,18 +1,19 @@
-"use client";
-import { type ReactNode, useEffect, useRef } from "react";
+"use client"
+export const instant = false
+import { Suspense, type ReactNode, useCallback, useEffect, useRef } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import { useGSAP } from "@gsap/react";
 import gsap from "gsap";
+
 
 gsap.registerPlugin(useGSAP);
 
 export default function PageTransition({ children }: { children: ReactNode }) {
   const router = useRouter();
-  const pathname = usePathname();
   const overlay = useRef<HTMLDivElement | null>(null);
   const container = useRef<HTMLDivElement | null>(null);
   const isTransitioning = useRef(false);
-  const previousPathname = useRef(pathname);
+  const previousPathname = useRef<string | null>(null);
   const tl = useRef<gsap.core.Timeline | null>(null);
 
   const { contextSafe } = useGSAP(
@@ -28,7 +29,7 @@ export default function PageTransition({ children }: { children: ReactNode }) {
     { scope: container },
   );
 
-  useEffect(() => {
+  const handlePathnameChange = useCallback((pathname: string) => {
     const coverPage = contextSafe((url: string) => {
       const timeline = tl.current;
       if (!timeline || !overlay.current) return;
@@ -68,9 +69,14 @@ export default function PageTransition({ children }: { children: ReactNode }) {
       timeline.play(0);
     });
 
-    if (previousPathname.current !== pathname) {
+    if (
+      previousPathname.current !== null &&
+      previousPathname.current !== pathname
+    ) {
       previousPathname.current = pathname;
       revealPage();
+    } else {
+      previousPathname.current = pathname;
     }
 
     const handleClick = (e: MouseEvent) => {
@@ -91,7 +97,7 @@ export default function PageTransition({ children }: { children: ReactNode }) {
     return () => {
       links.forEach((link) => link.removeEventListener("click", handleClick));
     };
-  }, [contextSafe, pathname, router]);
+  }, [contextSafe, router]);
 
   return (
     <>
@@ -100,8 +106,26 @@ export default function PageTransition({ children }: { children: ReactNode }) {
           ref={overlay}
           className="fixed inset-0 z-100 origin-top bg-gray-200"
         />
+        <Suspense fallback={null}>
+          <PathnameObserver onPathnameChange={handlePathnameChange} />
+        </Suspense>
       </div>
       {children}
     </>
   );
+}
+
+function PathnameObserver({
+  onPathnameChange,
+}: {
+  onPathnameChange: (pathname: string) => () => void;
+}) {
+  const pathname = usePathname();
+
+  useEffect(
+    () => onPathnameChange(pathname),
+    [onPathnameChange, pathname],
+  );
+
+  return null;
 }

@@ -42,8 +42,13 @@ export async function registerUser(prevState: any, formData: FormData) {
 
         const hashedPassword = await bcrypt.hash(password, 10)
 
-        await db.run(`INSERT INTO users (name, email, password) VALUES(?, ?, ?)`, [name, email, hashedPassword])
-        await createSession(existing.id)
+        const result = await db.run(`INSERT INTO users (name, email, password) VALUES(?, ?, ?)`, [name, email, hashedPassword])
+
+        if (result.lastID === undefined) {
+            throw new Error("Failed to determine user ID")
+        }
+
+        await createSession(String(result.lastID))
 
         redirect('/login')
 
@@ -85,9 +90,8 @@ export async function login(preState: any, formData: FormData) {
 
         await createSession(String(user.id))
         await mergeGuestCart(String(user.id))
-
     } catch (error) {
-        return { message: 'Database error: failed to register user' }
+        return { message: 'Database error: failed to login user' }
     }
 
     redirect('/')
@@ -106,7 +110,7 @@ export async function addToCart(productId: string, quantity: number = 1) {
     const token = cookieStore.get('session')?.value
     const session = token ? await decrypt(token) : null
     const userId = typeof session?.userId === 'string' || typeof session?.userId === 'number'
-    ? String(session.userId) : undefined
+        ? String(session.userId) : undefined
 
     const db = await getDBConnection()
     type Cart = { id: string; user_id: string | null }
